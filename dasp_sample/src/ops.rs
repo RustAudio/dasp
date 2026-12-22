@@ -4,11 +4,11 @@ pub mod f32 {
     /// Accuracy: ~6-7 decimal places
     #[cfg(not(feature = "std"))]
     pub fn sqrt(x: f32) -> f32 {
-        if x < 0.0 {
+        if x < 0.0 || x.is_nan() {
             return f32::NAN;
         }
-        if x == 0.0 {
-            return x; // preserves +0.0 and -0.0
+        if x == 0.0 || x.is_infinite() {
+            return x; // preserves +0.0, -0.0, and +inf
         }
 
         // Initial guess from bit manipulation: halve exponent, shift mantissa
@@ -39,11 +39,11 @@ pub mod f64 {
     /// Accuracy: ~14-15 decimal places
     #[cfg(not(feature = "std"))]
     pub fn sqrt(x: f64) -> f64 {
-        if x < 0.0 {
+        if x < 0.0 || x.is_nan() {
             return f64::NAN;
         }
-        if x == 0.0 {
-            return x; // preserves +0.0 and -0.0
+        if x == 0.0 || x.is_infinite() {
+            return x; // preserves +0.0, -0.0, and +inf
         }
 
         // Initial guess from bit manipulation: halve exponent, shift mantissa
@@ -65,5 +65,29 @@ pub mod f64 {
     #[inline]
     pub fn sqrt(x: f64) -> f64 {
         x.sqrt()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{f32 as ops_f32, f64 as ops_f64};
+
+    #[test]
+    fn test_sqrt_special_values() {
+        let inf32 = ops_f32::sqrt(f32::INFINITY);
+        assert!(inf32.is_infinite() && inf32.is_sign_positive());
+        assert!(ops_f32::sqrt(f32::NEG_INFINITY).is_nan());
+        assert!(ops_f32::sqrt(f32::NAN).is_nan());
+        assert!(ops_f32::sqrt(-1.0).is_nan());
+        assert_eq!(ops_f32::sqrt(0.0).to_bits(), 0.0f32.to_bits());
+        assert_eq!(ops_f32::sqrt(-0.0).to_bits(), (-0.0f32).to_bits());
+
+        let inf64 = ops_f64::sqrt(f64::INFINITY);
+        assert!(inf64.is_infinite() && inf64.is_sign_positive());
+        assert!(ops_f64::sqrt(f64::NEG_INFINITY).is_nan());
+        assert!(ops_f64::sqrt(f64::NAN).is_nan());
+        assert!(ops_f64::sqrt(-1.0).is_nan());
+        assert_eq!(ops_f64::sqrt(0.0).to_bits(), 0.0f64.to_bits());
+        assert_eq!(ops_f64::sqrt(-0.0).to_bits(), (-0.0f64).to_bits());
     }
 }

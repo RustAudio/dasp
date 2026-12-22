@@ -641,8 +641,10 @@ where
         if index >= self.len {
             return None;
         }
-        let wrapped_index = index % self.max_len();
-        unsafe { Some(self.data.slice().get_unchecked(wrapped_index) as &_) }
+        let cap = self.max_len();
+        let sum = self.start + index;
+        let wrapped_index = if sum >= cap { sum - cap } else { sum };
+        self.data.slice().get(wrapped_index)
     }
 
     /// Mutably borrows the item at the given index.
@@ -656,8 +658,10 @@ where
         if index >= self.len {
             return None;
         }
-        let wrapped_index = index % self.max_len();
-        unsafe { Some(self.data.slice_mut().get_unchecked_mut(wrapped_index) as &mut _) }
+        let cap = self.max_len();
+        let sum = self.start + index;
+        let wrapped_index = if sum >= cap { sum - cap } else { sum };
+        self.data.slice_mut().get_mut(wrapped_index)
     }
 
     /// Pushes the given element to the back of the buffer.
