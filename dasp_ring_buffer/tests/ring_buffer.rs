@@ -54,7 +54,10 @@ fn test_bounded_get_after_wrap_and_pop() {
     assert_eq!(rb.get_mut(4), None);
 
     *rb.get_mut(0).unwrap() = 200;
-    assert_eq!(rb.iter().copied().collect::<Vec<_>>(), vec![200, 30, 40, 50]);
+    assert_eq!(
+        rb.iter().copied().collect::<Vec<_>>(),
+        vec![200, 30, 40, 50]
+    );
 
     let mut rb2 = ring_buffer::Bounded::from_full([10, 20, 30, 40]);
     assert_eq!(rb2.pop(), Some(10));
